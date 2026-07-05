@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Proposals by Plane — Partner Portal (Demo)</title>
+<style>
+  :root {
+    --navy: #14213d;
+    --navy-2: #1d2f57;
+    --gold: #caa24a;
+    --bg: #f4f5f8;
+    --line: #e3e6ec;
+    --ink: #1f2430;
+    --ink-soft: #6b7280;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+  .demo-banner { background: #f7edd7; color: #6b5518; border-bottom: 1px solid #e8d9ae; font-size: 13px; padding: 8px 22px; }
+  .demo-banner strong { color: #4d3d0e; }
+
+  header { background: var(--navy); color: #fff; padding: 14px 22px; display: flex; align-items: center; gap: 14px; }
+  header .brand { font-weight: 700; letter-spacing: .04em; }
+  header .brand span { color: var(--gold); }
+  header .who { margin-left: auto; font-size: 13px; opacity: .85; }
+  header a.logout { color: var(--gold); font-size: 13px; text-decoration: none; border: 1px solid var(--gold); padding: 5px 12px; border-radius: 6px; }
+
+  /* ---- login ---- */
+  .login-wrap { max-width: 400px; margin: 12vh auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 34px; box-shadow: 0 8px 30px rgba(20,33,61,.08); }
+  .login-wrap h1 { font-size: 20px; color: var(--navy); margin-bottom: 6px; }
+  .login-wrap p { font-size: 14px; color: var(--ink-soft); margin-bottom: 20px; }
+  .login-wrap input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; margin-bottom: 12px; background: #fff; color: var(--ink); }
+  .login-wrap button { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .login-wrap button:hover { background: var(--navy-2); }
+  .notice { margin-top: 14px; font-size: 13.5px; color: var(--ink-soft); }
+
+  /* ---- board ---- */
+  main { padding: 20px 22px 40px; }
+  .meta-line { font-size: 13px; color: var(--ink-soft); margin-bottom: 18px; }
+
+  .summary { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; min-width: 160px; }
+  .tile .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+  .tile .val { font-size: 22px; font-weight: 700; color: var(--navy); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile.gold .val { color: var(--gold); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 22px; }
+  .actions a.btn { background: var(--navy); color: #fff; text-decoration: none; font-size: 13.5px; font-weight: 600; padding: 9px 16px; border-radius: 8px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; }
+  .controls .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .controls .seg button { background: #fff; border: 0; padding: 7px 14px; font-size: 13px; cursor: pointer; color: var(--ink); }
+  .controls .seg button.active { background: var(--navy); color: #fff; }
+  .controls input[type="date"] { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 13px; color: var(--ink); background: #fff; }
+  .controls .apply { background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .controls .dim { color: var(--ink-soft); }
+
+  .pipeline { margin-bottom: 34px; }
+  .pipeline h2 { font-size: 16px; color: var(--navy); margin-bottom: 12px; }
+  .stages { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+  .stage { flex: 0 0 250px; background: #eceef3; border-radius: 10px; padding: 10px; }
+  .stage-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 10px; }
+  .stage-head .n { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--navy); }
+  .stage-head .c { font-size: 12px; color: var(--ink-soft); background: #fff; border-radius: 10px; padding: 1px 8px; }
+  .card { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(20,33,61,.05); }
+  .card .nm { font-size: 14px; font-weight: 600; }
+  .card .dt { font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
+  .card .ct { font-size: 12px; color: var(--ink-soft); margin-top: 5px; word-break: break-all; }
+  .card .ct a { color: var(--navy); text-decoration: none; }
+  .card .money { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .card .money .comm { color: var(--gold); font-weight: 700; }
+  .empty { text-align: center; color: var(--ink-soft); padding: 60px 20px; font-size: 15px; }
+  .hidden { display: none; }
+
+  .chart-wrap { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 10px; margin-top: 6px; }
+  .chart-wrap h3 { font-size: 14px; color: var(--navy); margin-bottom: 2px; }
+  .chart-wrap .sub { font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; }
+  .chart-scroll { overflow-x: auto; }
+  .chart-empty { color: var(--ink-soft); font-size: 13.5px; padding: 26px 4px; }
+  .bar-tip { position: fixed; pointer-events: none; background: var(--navy); color: #fff; font-size: 12px; padding: 5px 9px; border-radius: 6px; transform: translate(-50%, -130%); white-space: nowrap; z-index: 10; display: none; }
+
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<div class="demo-banner"><strong>Interactive demo — sample data only.</strong> Enter any email and press the button to preview exactly what a partner sees after signing in. No emails are sent.</div>
+
+<header>
+  <div class="brand">PROPOSALS BY <span>PLANE</span> · Partner Portal</div>
+  <div class="who hidden" id="who"></div>
+  <a class="logout hidden" id="logout" href="#">Sign out</a>
+</header>
+
+<div id="login" class="login-wrap">
+  <h1>Partner sign-in</h1>
+  <p>Enter your email and we'll send you a secure sign-in link. No password needed.</p>
+  <form id="login-form">
+    <input type="email" id="email" placeholder="you@yourstore.com.au" value="rhianna@calidiamondatelier.com.au" autocomplete="email">
+    <button type="submit">Email me a sign-in link</button>
+  </form>
+  <div class="notice hidden" id="login-notice"></div>
+</div>
+
+<main id="board" class="hidden"></main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+let RANGE = { from: null, to: null };
+
+const DATA = {
+  affiliate: { name: 'Rhianna', code: 'cali' },
+  totals: { leads: 0, paid: 0, commission: 0, commissionLabel: '10%' },
+  links: { referralForm: '#demo-referral-form', referralLanding: null },
+  pipelines: [{
+    id: 'p1', name: 'PERTH PIPELINE OFFICIAL',
+    stages: [
+      { id: 's1', name: 'New Lead', cards: [
+        { name: 'Sophie Nguyen', email: 'sophie.n@example.com', phone: '+61 400 111 222', added: '2026-07-02', status: 'open', value: 0, paid: false, commission: 0, closedAt: null },
+        { name: 'Marcus Lee', email: 'marcus.lee@example.com', phone: '+61 400 234 567', added: '2026-07-04', status: 'open', value: 0, paid: false, commission: 0, closedAt: null },
+      ]},
+      { id: 's2', name: 'Contacted (No consult booked)', cards: [
+        { name: 'Chloe Adams', email: 'chloe.a@example.com', phone: '+61 400 345 678', added: '2026-06-28', status: 'open', value: 0, paid: false, commission: 0, closedAt: null },
+      ]},
+      { id: 's3', name: 'Consult Booked', cards: [
+        { name: "Liam O'Connor", email: 'liam.oc@example.com', phone: '+61 400 333 444', added: '2026-06-18', status: 'open', value: 4500, paid: false, commission: 0, closedAt: null },
+      ]},
+      { id: 's4', name: 'Consult Complete NOT CLOSED  Follow up', cards: [
+        { name: 'Ava Patel', email: 'ava.patel@example.com', phone: '+61 400 456 789', added: '2026-06-05', status: 'open', value: 5800, paid: false, commission: 0, closedAt: null },
+      ]},
+      { id: 's5', name: 'Deposit Paid (25%) - Date in Calendar', cards: [
+        { name: 'Priya Sharma', email: 'priya.s@example.com', phone: '+61 400 555 666', added: '2026-05-30', status: 'open', value: 6200, paid: false, commission: 0, closedAt: null },
+      ]},
+      { id: 's6', name: 'Full Amount Paid', cards: [
+        { name: 'Jack Miller', email: 'jack.m@example.com', phone: '+61 400 777 888', added: '2026-02-10', status: 'won', value: 5200, paid: true, commission: 520, closedAt: '2026-03-04' },
+        { name: 'Emma Wilson', email: 'emma.w@example.com', phone: '+61 400 999 000', added: '2026-03-22', status: 'won', value: 4800, paid: true, commission: 480, closedAt: '2026-04-15' },
+        { name: 'Noah Taylor', email: 'noah.t@example.com', phone: '+61 401 111 222', added: '2026-04-02', status: 'won', value: 7000, paid: true, commission: 700, closedAt: '2026-04-28' },
+        { name: 'Olivia Brown', email: 'olivia.b@example.com', phone: '+61 401 333 444', added: '2026-05-11', status: 'won', value: 5600, paid: true, commission: 560, closedAt: '2026-06-20' },
+      ]},
+    ],
+  }],
+  updatedAt: '2026-07-05T09:00:00.000Z',
+};
+
+$('login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const notice = $('login-notice');
+  notice.classList.remove('hidden');
+  notice.textContent = 'Demo mode — signing you straight in…';
+  setTimeout(() => {
+    $('login').classList.add('hidden');
+    notice.classList.add('hidden');
+    RANGE = { from: null, to: null };
+    render(DATA);
+  }, 700);
+});
+
+$('logout').addEventListener('click', (e) => {
+  e.preventDefault();
+  $('board').classList.add('hidden');
+  $('who').classList.add('hidden');
+  $('logout').classList.add('hidden');
+  $('login').classList.remove('hidden');
+});
+
+const aud = (n) => n.toLocaleString('en-AU', { style: 'currency', currency: 'AUD' });
+const inRange = (d) => !!d && (!RANGE.from || d >= RANGE.from) && (!RANGE.to || d <= RANGE.to);
+
+function filteredView(data) {
+  const pipelines = data.pipelines.map((p) => ({
+    ...p,
+    stages: p.stages.map((s) => ({ ...s, cards: s.cards.filter((c) => inRange(c.added)) })),
+  }));
+  const cards = pipelines.flatMap((p) => p.stages.flatMap((s) => s.cards));
+  const paidCards = data.pipelines
+    .flatMap((p) => p.stages.flatMap((s) => s.cards))
+    .filter((c) => c.paid && inRange(c.closedAt));
+  return {
+    pipelines,
+    totals: {
+      leads: cards.length,
+      paid: paidCards.reduce((sum, c) => sum + c.value, 0),
+      commission: paidCards.reduce((sum, c) => sum + c.commission, 0),
+      commissionLabel: data.totals.commissionLabel,
+    },
+    closed: paidCards,
+  };
+}
+
+function render(data) {
+  $('board').classList.remove('hidden');
+  $('who').classList.remove('hidden');
+  $('logout').classList.remove('hidden');
+
+  const view = filteredView(data);
+  $('who').textContent = `${data.affiliate.name} · ${view.totals.leads} referred lead${view.totals.leads === 1 ? '' : 's'}`;
+
+  const main = $('board');
+  main.innerHTML = '';
+  const meta = document.createElement('div');
+  meta.className = 'meta-line';
+  meta.textContent = `Live from our CRM · updated ${new Date(data.updatedAt).toLocaleString('en-AU')}`;
+  main.append(meta, rangeControls());
+
+  const summary = document.createElement('div');
+  summary.className = 'summary';
+  const tiles = [
+    ['Referred leads', String(view.totals.leads), ''],
+    ['Total paid by your leads', aud(view.totals.paid), ''],
+    [`Your commission (${view.totals.commissionLabel})`, aud(view.totals.commission), 'gold'],
+  ];
+  for (const [lbl, val, cls] of tiles) {
+    const t = document.createElement('div');
+    t.className = `tile ${cls}`;
+    const l = document.createElement('div'); l.className = 'lbl'; l.textContent = lbl;
+    const v = document.createElement('div'); v.className = 'val'; v.textContent = val;
+    t.append(l, v);
+    summary.append(t);
+  }
+  main.append(summary);
+
+  const referralUrl = data.links.referralForm || data.links.referralLanding;
+  if (referralUrl) {
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const a = document.createElement('a');
+    a.className = 'btn'; a.href = referralUrl;
+    a.textContent = '+ Submit a new referral';
+    a.addEventListener('click', (e) => { e.preventDefault(); alert('In the live portal this opens the referral form configured for this partner.'); });
+    actions.append(a);
+    main.append(actions);
+  }
+
+  if (!view.pipelines.length) {
+    const d = document.createElement('div');
+    d.className = 'empty';
+    d.textContent = 'No referred leads yet — share your link or QR code to get started.';
+    main.append(d, monthlyChart(view.closed));
+    return;
+  }
+
+  for (const p of view.pipelines) {
+    const sec = document.createElement('section');
+    sec.className = 'pipeline';
+    const h = document.createElement('h2');
+    h.textContent = p.name;
+    const row = document.createElement('div');
+    row.className = 'stages';
+    for (const s of p.stages) {
+      const col = document.createElement('div');
+      col.className = 'stage';
+      const head = document.createElement('div');
+      head.className = 'stage-head';
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name;
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = s.cards.length;
+      head.append(n, c);
+      col.append(head);
+      for (const card of s.cards) {
+        const el = document.createElement('div');
+        el.className = 'card';
+        const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = card.name;
+        const dt = document.createElement('div'); dt.className = 'dt'; dt.textContent = `Referred ${card.added}`;
+        el.append(nm, dt);
+        if (card.email) {
+          const em = document.createElement('div'); em.className = 'ct';
+          const a = document.createElement('a'); a.href = `mailto:${card.email}`; a.textContent = card.email;
+          em.append(a); el.append(em);
+        }
+        if (card.phone) {
+          const ph = document.createElement('div'); ph.className = 'ct';
+          const a = document.createElement('a'); a.href = `tel:${card.phone}`; a.textContent = card.phone;
+          ph.append(a); el.append(ph);
+        }
+        if (card.value > 0 || card.commission > 0) {
+          const money = document.createElement('div'); money.className = 'money';
+          const v = document.createElement('span'); v.textContent = `Value ${aud(card.value)}`;
+          const c2 = document.createElement('span'); c2.className = 'comm';
+          c2.textContent = card.paid ? `Your cut ${aud(card.commission)}` : 'Awaiting payment';
+          money.append(v, c2);
+          el.append(money);
+        }
+        col.append(el);
+      }
+      row.append(col);
+    }
+    sec.append(h, row);
+    main.append(sec);
+  }
+
+  main.append(monthlyChart(view.closed));
+}
+
+function rangeControls() {
+  const bar = document.createElement('div');
+  bar.className = 'controls';
+
+  const seg = document.createElement('div');
+  seg.className = 'seg';
+  const lifetimeBtn = document.createElement('button');
+  lifetimeBtn.textContent = 'All time';
+  lifetimeBtn.className = !RANGE.from && !RANGE.to ? 'active' : '';
+  lifetimeBtn.addEventListener('click', () => { RANGE = { from: null, to: null }; render(DATA); });
+  const customBtn = document.createElement('button');
+  customBtn.textContent = 'Custom range';
+  customBtn.className = RANGE.from || RANGE.to ? 'active' : '';
+  seg.append(lifetimeBtn, customBtn);
+
+  const from = document.createElement('input');
+  from.type = 'date'; from.value = RANGE.from || '';
+  const dim = document.createElement('span');
+  dim.className = 'dim'; dim.textContent = 'to';
+  const to = document.createElement('input');
+  to.type = 'date'; to.value = RANGE.to || '';
+  const apply = document.createElement('button');
+  apply.className = 'apply'; apply.textContent = 'Apply';
+  apply.addEventListener('click', () => { RANGE = { from: from.value || null, to: to.value || null }; render(DATA); });
+  customBtn.addEventListener('click', () => from.showPicker ? from.showPicker() : from.focus());
+
+  bar.append(seg, from, dim, to, apply);
+  return bar;
+}
+
+function monthlyChart(closedCards) {
+  const wrap = document.createElement('div');
+  wrap.className = 'chart-wrap';
+  const h = document.createElement('h3');
+  h.textContent = 'Leads closed per month';
+  const sub = document.createElement('div');
+  sub.className = 'sub';
+  sub.textContent = 'A closed lead is one whose package has been paid in full.';
+  wrap.append(h, sub);
+
+  const counts = new Map();
+  for (const c of closedCards) counts.set(c.closedAt.slice(0, 7), (counts.get(c.closedAt.slice(0, 7)) || 0) + 1);
+  if (!counts.size) {
+    const d = document.createElement('div');
+    d.className = 'chart-empty';
+    d.textContent = 'No closed leads in this period yet — your first close will start the chart.';
+    wrap.append(d);
+    return wrap;
+  }
+  const keys = [...counts.keys()].sort();
+  const months = [];
+  for (let [y, m] = keys[0].split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= keys[keys.length - 1]; m === 12 ? (y++, m = 1) : m++) {
+    const k = `${y}-${String(m).padStart(2, '0')}`;
+    months.push({ key: k, count: counts.get(k) || 0 });
+  }
+
+  const max = Math.max(...months.map((m) => m.count));
+  const BW = 34, GAP = 12, H = 150, PAD_L = 30, PAD_B = 26, PAD_T = 18;
+  const width = PAD_L + months.length * (BW + GAP) + 10;
+  const height = H + PAD_T + PAD_B;
+  const y = (n) => PAD_T + H - (n / max) * H;
+  const monthLabel = (k) => new Date(k + '-01T00:00:00').toLocaleString('en-AU', { month: 'short', year: months.length > 12 ? '2-digit' : undefined });
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width', width); svg.setAttribute('height', height);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Bar chart of leads closed per month: ' + months.map((m) => `${monthLabel(m.key)} ${m.count}`).join(', '));
+
+  const steps = max <= 6 ? max : 6;
+  for (let i = 0; i <= steps; i++) {
+    const v = Math.round((max / steps) * i);
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', PAD_L); line.setAttribute('x2', width - 4);
+    line.setAttribute('y1', y(v)); line.setAttribute('y2', y(v));
+    line.setAttribute('stroke', i === 0 ? '#c9cdd6' : '#eceef3');
+    svg.append(line);
+    const lbl = document.createElementNS(svgNS, 'text');
+    lbl.setAttribute('x', PAD_L - 7); lbl.setAttribute('y', y(v) + 4);
+    lbl.setAttribute('text-anchor', 'end');
+    lbl.setAttribute('font-size', '11'); lbl.setAttribute('fill', '#6b7280');
+    lbl.textContent = v;
+    svg.append(lbl);
+  }
+
+  document.querySelectorAll('.bar-tip').forEach((el) => el.remove());
+  const tip = document.createElement('div');
+  tip.className = 'bar-tip';
+  document.body.append(tip);
+  const maxCount = Math.max(...months.map((m) => m.count));
+
+  months.forEach((m, i) => {
+    const x = PAD_L + GAP / 2 + i * (BW + GAP);
+    if (m.count > 0) {
+      const top = y(m.count), r = Math.min(4, (y(0) - top));
+      const bar = document.createElementNS(svgNS, 'path');
+      bar.setAttribute('d', `M${x},${y(0)} V${top + r} Q${x},${top} ${x + r},${top} H${x + BW - r} Q${x + BW},${top} ${x + BW},${top + r} V${y(0)} Z`);
+      bar.setAttribute('fill', '#14213d');
+      bar.addEventListener('mouseenter', () => { bar.setAttribute('fill', '#caa24a'); tip.style.display = 'block'; tip.textContent = `${monthLabel(m.key)} · ${m.count} closed`; });
+      bar.addEventListener('mousemove', (e) => { tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; });
+      bar.addEventListener('mouseleave', () => { bar.setAttribute('fill', '#14213d'); tip.style.display = 'none'; });
+      svg.append(bar);
+      if (m.count === maxCount || i === months.length - 1) {
+        const t = document.createElementNS(svgNS, 'text');
+        t.setAttribute('x', x + BW / 2); t.setAttribute('y', top - 5);
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('font-size', '11'); t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#1f2430');
+        t.textContent = m.count;
+        svg.append(t);
+      }
+    }
+    const xl = document.createElementNS(svgNS, 'text');
+    xl.setAttribute('x', x + BW / 2); xl.setAttribute('y', PAD_T + H + 17);
+    xl.setAttribute('text-anchor', 'middle');
+    xl.setAttribute('font-size', '11'); xl.setAttribute('fill', '#6b7280');
+    xl.textContent = monthLabel(m.key);
+    svg.append(xl);
+  });
+
+  const scroll = document.createElement('div');
+  scroll.className = 'chart-scroll';
+  scroll.append(svg);
+  wrap.append(scroll);
+  return wrap;
+}
+</script>
+
+</body>
+</html>
